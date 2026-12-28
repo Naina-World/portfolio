@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@theme {
+  --color-accent: #ff7a1a; --color-bg: #120f24; --color-card: #1e1a38;
+  --animate-marquee: marquee 22s linear infinite;
+  @keyframes marquee { to { transform: translateX(-50%); } }
+}
+body { @apply bg-bg text-slate-100 antialiased overflow-x-hidden; }
+html { scroll-behavior: smooth; }
+.field { @apply w-full rounded-lg border border-white/15 bg-bg p-3 outline-none focus:border-accent; }
+.btn { @apply rounded-full bg-accent px-6 py-3 font-semibold text-slate-950 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-white; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .animate-marquee { animation: none; } }
