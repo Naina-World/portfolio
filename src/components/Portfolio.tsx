@@ -20,9 +20,15 @@ export default function Portfolio({ items }: { items: ItemT[] }) {
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    const res = await fetch("/api/messages", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-    setStatus(res.ok ? "Message sent" : (await res.json()).error);
-    if (res.ok) form.reset();
+    setStatus("Sending message...");
+    try {
+      const res = await fetch("/api/messages", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      if (!res.ok) return setStatus((await res.json()).error);
+      form.reset();
+      setStatus("Message sent successfully");
+    } catch {
+      setStatus("Could not send the message. Please try again.");
+    }
   }
 
   return (
@@ -129,7 +135,7 @@ export default function Portfolio({ items }: { items: ItemT[] }) {
             <input className="field" name="name" placeholder="Your name" aria-label="Your name" required />
             <input className="field" name="email" type="email" placeholder="Your email" aria-label="Your email" required />
             <textarea className="field" name="message" rows={5} placeholder="Message" aria-label="Message" required />
-            <button className="btn">Send message</button>
+            <button className="btn" disabled={status === "Sending message..."}>{status === "Sending message..." ? "Sending..." : "Send message"}</button>
             <p role="status">{status}</p>
           </form>
         </motion.section>

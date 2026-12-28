@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { after } from "next/server";
 import { isValidObjectId } from "mongoose";
 import nodemailer from "nodemailer";
 import { Message } from "@/lib/db";
@@ -29,7 +30,10 @@ export async function POST(req: Request) {
   if (!body.success) return fail("Enter your name, a valid email and a message of 5+ characters.", 400);
   await Message.create(body.data);
   // the message is already saved, so an email failure is only logged
-  try { await sendMail(body.data); } catch (error) { console.error("Email failed:", error); }
+  // send after the response, so a slow mail server does not delay the success message
+  after(async () => {
+    try { await sendMail(body.data); } catch (error) { console.error("Email failed:", error); }
+  });
   return Response.json({ ok: true });
 }
 export async function GET(req: Request) {
